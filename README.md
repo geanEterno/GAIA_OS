@@ -1,2 +1,2 @@
-# Trabalho Natan
+# GAIA OS
 Trabalho de Desenvolver um MINI OS

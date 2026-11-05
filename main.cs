@@ -8,7 +8,7 @@ class Program
         bool rodando = true;
         while (rodando)
         {
-            WriteLine("=== MINI OS ===");
+            WriteLine("=== GAIA OS ===");
             WriteLine("1 - Sistema de Arquivos");
             WriteLine("0 - Sair");
             Write("Escolha: ");
