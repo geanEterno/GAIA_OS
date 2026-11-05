@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using static System.Console;
 
 class No
 {
@@ -12,4 +11,12 @@ class No
     public string Extensao;
     public int Tamanho;
     public DateTime DataCriacao;
+
+
+public No(string nome, bool ehPasta)
+{
+    Nome = nome;
+    EhPasta = ehPasta;
+    DataCriacao = DateTime.Now;
+}
 }

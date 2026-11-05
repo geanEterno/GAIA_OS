@@ -1,0 +1,15 @@
+/home/gean/Documentos/GitHub/GAIA_OS/GaiaOS/bin/Debug/net10.0/GaiaOS
+/home/gean/Documentos/GitHub/GAIA_OS/GaiaOS/bin/Debug/net10.0/GaiaOS.deps.json
+/home/gean/Documentos/GitHub/GAIA_OS/GaiaOS/bin/Debug/net10.0/GaiaOS.runtimeconfig.json
+/home/gean/Documentos/GitHub/GAIA_OS/GaiaOS/bin/Debug/net10.0/GaiaOS.dll
+/home/gean/Documentos/GitHub/GAIA_OS/GaiaOS/bin/Debug/net10.0/GaiaOS.pdb
+/home/gean/Documentos/GitHub/GAIA_OS/GaiaOS/obj/Debug/net10.0/GaiaOS.GeneratedMSBuildEditorConfig.editorconfig
+/home/gean/Documentos/GitHub/GAIA_OS/GaiaOS/obj/Debug/net10.0/GaiaOS.AssemblyInfoInputs.cache
+/home/gean/Documentos/GitHub/GAIA_OS/GaiaOS/obj/Debug/net10.0/GaiaOS.AssemblyInfo.cs
+/home/gean/Documentos/GitHub/GAIA_OS/GaiaOS/obj/Debug/net10.0/GaiaOS.csproj.CoreCompileInputs.cache
+/home/gean/Documentos/GitHub/GAIA_OS/GaiaOS/obj/Debug/net10.0/GaiaOS.sourcelink.json
+/home/gean/Documentos/GitHub/GAIA_OS/GaiaOS/obj/Debug/net10.0/GaiaOS.dll
+/home/gean/Documentos/GitHub/GAIA_OS/GaiaOS/obj/Debug/net10.0/refint/GaiaOS.dll
+/home/gean/Documentos/GitHub/GAIA_OS/GaiaOS/obj/Debug/net10.0/GaiaOS.pdb
+/home/gean/Documentos/GitHub/GAIA_OS/GaiaOS/obj/Debug/net10.0/GaiaOS.genruntimeconfig.cache
+/home/gean/Documentos/GitHub/GAIA_OS/GaiaOS/obj/Debug/net10.0/ref/GaiaOS.dll
