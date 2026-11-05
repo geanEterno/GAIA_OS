@@ -20,6 +20,8 @@ class Program
                 WriteLine("Em breve");
                 break;
                 case "0":
+                WriteLine("Encerrando...");
+                Thread.Sleep(1000);
                 rodando = false;
                 break;
                 default:
