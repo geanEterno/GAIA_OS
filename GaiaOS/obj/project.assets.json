@@ -13,11 +13,11 @@
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "C:\\Users\\ruela\\Gean\\Trabalho Natan\\GAIA_OS\\GaiaOS\\GaiaOS.csproj",
+      "projectUniqueName": "C:\\Users\\ruela\\Gean\\GAIA_OS\\GaiaOS\\GaiaOS.csproj",
       "projectName": "GaiaOS",
-      "projectPath": "C:\\Users\\ruela\\Gean\\Trabalho Natan\\GAIA_OS\\GaiaOS\\GaiaOS.csproj",
+      "projectPath": "C:\\Users\\ruela\\Gean\\GAIA_OS\\GaiaOS\\GaiaOS.csproj",
       "packagesPath": "C:\\Users\\ruela\\.nuget\\packages\\",
-      "outputPath": "C:\\Users\\ruela\\Gean\\Trabalho Natan\\GAIA_OS\\GaiaOS\\obj\\",
+      "outputPath": "C:\\Users\\ruela\\Gean\\GAIA_OS\\GaiaOS\\obj\\",
       "projectStyle": "PackageReference",
       "configFilePaths": [
         "C:\\Users\\ruela\\AppData\\Roaming\\NuGet\\NuGet.Config"

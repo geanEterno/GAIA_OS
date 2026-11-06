@@ -9,13 +9,16 @@ class Program
         No raiz = new No("/", true);
         ForegroundColor = ConsoleColor.Green; 
         WriteLine("Bem-vindo ao Gaia OS!");
+        Thread.Sleep(2000);
         ResetColor();
         WriteLine("Iniciando sistema de arquivos...");
-        Thread.Sleep(1000);
+        Thread.Sleep(2000);
         WriteLine("Sistema de arquivos inicializado com sucesso.");
+        Thread.Sleep(2000);
         WriteLine("Criando diretório raiz...");
-        Thread.Sleep(1000);
+        Thread.Sleep(2000);
         WriteLine("Diretório raiz criado com sucesso.");
+        Thread.Sleep(2000);
         while (rodando)
         {
             ForegroundColor = ConsoleColor.Green;
