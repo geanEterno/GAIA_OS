@@ -21,6 +21,7 @@ class Program
             ForegroundColor = ConsoleColor.Green;
             WriteLine("=== GAIA OS ===");
             ResetColor();
+            
             WriteLine("1 - Sistema de Arquivos");
             WriteLine("0 - Sair");
             Write("Escolha: ");
