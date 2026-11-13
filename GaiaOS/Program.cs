@@ -1,89 +1,124 @@
 ﻿using System;
-using static System.Console;
+using static System.Console; // assim escrevo WriteLine direto, sem "Console."
 
 class Program
 {
+    // ===== DADOS DO SISTEMA =====
+    // raiz: a pasta principal "/" (o começo da árvore)
     static No raiz = new No("/", true);
+
+    // atual: a pasta onde o usuário está agora (começa na raiz)
     static No atual = raiz;
 
+    // ===== PONTO DE PARTIDA =====
+    // o programa sempre começa executando o Main
     static void Main()
     {
-        bool rodando = true;
-        ForegroundColor = ConsoleColor.Green;
-        WriteLine("Bem-vindo ao Gaia OS!");
-        //Thread.Sleep(2000);
-        ResetColor();
+        // para os acentos e os desenhos aparecerem certo no terminal
+        OutputEncoding = System.Text.Encoding.UTF8;
+
+        bool rodando = true; // enquanto for true, o menu continua aparecendo
+
+        Banner();
+
+        // mensagens de inicialização (efeito de "sistema ligando")
         WriteLine("Iniciando sistema de arquivos...");
-        //Thread.Sleep(2000);
-        WriteLine("Sistema de arquivos inicializado com sucesso.");
+        //Thread.Sleep(2000); // pausa de 2s (deixo comentado enquanto programo)
+        Sucesso("Sistema de arquivos inicializado.");
         //Thread.Sleep(2000);
         WriteLine("Criando diretório raiz...");
         //Thread.Sleep(2000);
-        WriteLine("Diretório raiz criado com sucesso.");
+        Sucesso("Diretório raiz criado.");
         //Thread.Sleep(2000);
+        WriteLine();
 
+        // ===== MENU PRINCIPAL =====
         while (rodando)
         {
-            ForegroundColor = ConsoleColor.Green;
-            WriteLine("=== GAIA OS ===");
-            ResetColor();
-            WriteLine("1 - Sistema de Arquivos");
-            WriteLine("0 - Sair");
+            MostrarMenu();
             Write("Escolha: ");
-            string opcao = ReadLine();
+            string opcao = ReadLine(); // lê o que o usuário digitou
 
+            // o switch compara a opção com cada case
             switch (opcao)
             {
                 case "1":
-                    Terminal();
+                    Terminal(); // entra no terminal de comandos
                     break;
                 case "0":
-                    WriteLine("Encerrando...");
+                    WriteLine("Encerrando o Gaia OS...");
                     Thread.Sleep(1000);
-                    rodando = false;
+                    rodando = false; // faz o while parar
                     break;
                 default:
-                    WriteLine("Opção inválida");
+                    Erro("Opção inválida");
                     break;
             }
         }
     }
 
+    // ===== TERMINAL DO GAIA OS =====
+    // aqui o usuário digita os comandos (pwd, mkdir, ls...) até digitar "sair"
     static void Terminal()
     {
-        bool noTerminal = true;
+        bool noTerminal = true; // controla o laço do terminal
+
+        LinhaDupla();
+        WriteLine(" Terminal do Gaia OS | digite 'ajuda' para ver os comandos");
+        LinhaDupla();
 
         while (noTerminal)
         {
-            Write(atual.Caminho() + " > ");
-            string entrada = ReadLine();
+            // prompt: mostra a pasta atual em ciano, depois " > "
+            ForegroundColor = ConsoleColor.Cyan;
+            Write(atual.Caminho());
+            ResetColor();
+            Write(" > ");
 
+            string entrada = ReadLine(); // lê a linha digitada
+
+            // se só apertou Enter, volta para o começo do laço
             if (string.IsNullOrWhiteSpace(entrada)) continue;
 
+            // separo o texto nos espaços: "mkdir docs" vira ["mkdir", "docs"]
             string[] partes = entrada.Split(' ');
-            string comando = partes[0];
+            string comando = partes[0]; // a primeira palavra é o comando
 
             switch (comando)
             {
+                // pwd: mostra o caminho da pasta atual
                 case "pwd":
                     WriteLine(atual.Caminho());
                     break;
+
+                // ajuda: lista os comandos
+                case "ajuda":
+                    Ajuda();
+                    break;
+
+                // sair: encerra o laço e volta para o menu
                 case "sair":
+                    WriteLine("Voltando ao menu...");
                     noTerminal = false;
                     break;
+
+                // mkdir <nome>: cria uma pasta
                 case "mkdir":
-                    if (partes.Length < 2)
+                    if (partes.Length < 2) // não digitou o nome
                     {
-                        WriteLine("Uso: mkdir <nome>");
+                        Erro("Uso: mkdir <nome>");
                         break;
                     }
-                    if (atual.BuscarFilho(partes[1]) != null)
+                    if (atual.BuscarFilho(partes[1]) != null) // já existe
                     {
-                        WriteLine("Já existe: " + partes[1]);
+                        Erro("Já existe: " + partes[1]);
                         break;
                     }
-                    atual.AdicionarFilho(new No(partes[1], true));
+                    atual.AdicionarFilho(new No(partes[1], true)); // true = pasta
+                    Sucesso("Pasta criada: " + partes[1]);
                     break;
+
+                // ls: lista o que tem na pasta atual
                 case "ls":
                     if (atual.Filhos.Count == 0)
                     {
@@ -92,14 +127,188 @@ class Program
                     }
                     foreach (No filho in atual.Filhos)
                     {
-                        if (filho.EhPasta) WriteLine("[DIR] " + filho.Nome);
-                        else WriteLine(filho.Nome);
+                        if (filho.EhPasta)
+                        {
+                            ForegroundColor = ConsoleColor.Yellow; // pastas em amarelo
+                            WriteLine("📁 " + filho.Nome);
+                            ResetColor();
+                        }
+                        else
+                        {
+                            WriteLine("📄 " + filho.Nome);
+                        }
                     }
                     break;
+
+                // cd <pasta>: muda de pasta (cd .. sobe, cd / volta à raiz)
+                case "cd":
+                    {
+                        if (partes.Length < 2)
+                        {
+                            Erro("Uso: cd <pasta>");
+                            break;
+                        }
+
+                        // ".." = subir um nível (a raiz não tem pai, então não faz nada nela)
+                        if (partes[1] == "..")
+                        {
+                            if (atual.Pai != null) atual = atual.Pai;
+                            break;
+                        }
+
+                        // "/" = voltar direto para a raiz
+                        if (partes[1] == "/")
+                        {
+                            atual = raiz;
+                            break;
+                        }
+
+                        // procuro a pasta entre os filhos da pasta atual
+                        No destino = atual.BuscarFilho(partes[1]);
+
+                        if (destino == null)
+                            Erro("Pasta não encontrada: " + partes[1]);
+                        else if (!destino.EhPasta) // o ! significa "não"
+                            Erro("Não é uma pasta: " + partes[1]);
+                        else
+                            atual = destino; // agora a pasta atual é o destino
+
+                        break;
+                    }
+
+                // touch <nome> [tamanho]: cria um arquivo
+                case "touch":
+                    {
+                        if (partes.Length < 2)
+                        {
+                            Erro("Uso: touch <nome> [tamanho]");
+                            break;
+                        }
+
+                        if (atual.BuscarFilho(partes[1]) != null)
+                        {
+                            Erro("Já existe: " + partes[1]);
+                            break;
+                        }
+
+                        No arquivo = new No(partes[1], false); // false = arquivo
+
+                        // a extensão é o texto depois do último ponto (ex: "pdf")
+                        int ponto = partes[1].LastIndexOf('.');
+                        if (ponto > 0) arquivo.Extensao = partes[1].Substring(ponto + 1);
+
+                        // tamanho padrão 1; se o usuário digitou um número, uso ele
+                        arquivo.Tamanho = 1;
+                        if (partes.Length >= 3 && int.TryParse(partes[2], out int tam))
+                            arquivo.Tamanho = tam;
+
+                        atual.AdicionarFilho(arquivo);
+                        Sucesso("Arquivo criado: " + partes[1]);
+                        break;
+                    }
+
+                // rm <nome>: remove arquivo ou pasta (a pasta leva tudo que tem dentro)
+                case "rm":
+                    {
+                        if (partes.Length < 2)
+                        {
+                            Erro("Uso: rm <nome>");
+                            break;
+                        }
+
+                        No alvo = atual.BuscarFilho(partes[1]);
+
+                        if (alvo == null)
+                        {
+                            Erro("Não encontrado: " + partes[1]);
+                            break;
+                        }
+
+                        atual.Filhos.Remove(alvo);
+                        Sucesso("Removido: " + partes[1]);
+                        break;
+                    }
+
+                // tree: mostra a árvore a partir da pasta atual
+                case "tree":
+                    WriteLine("📁 " + atual.Caminho());
+                    Write(atual.Arvore("")); // começa sem recuo
+                    break;
+
+                // qualquer outra coisa é comando desconhecido
                 default:
-                    WriteLine("Comando não encontrado: " + comando);
+                    Erro("Comando não encontrado: " + comando);
                     break;
             }
         }
+    }
+
+    // ===== PARTE VISUAL (decoração) =====
+
+    // logo de abertura
+    static void Banner()
+    {
+        ForegroundColor = ConsoleColor.Green;
+        WriteLine("╔════════════════════════════════════════╗");
+        WriteLine("║              GAIA OPERATING            ║");
+        WriteLine("║                  SYSTEM                ║");
+        WriteLine("╚════════════════════════════════════════╝");
+        ResetColor();
+    }
+    // menu principal desenhado
+    static void MostrarMenu()
+    {
+        ForegroundColor = ConsoleColor.Green;
+        WriteLine("╔════════════════════════════════════════╗");
+        WriteLine("║              MENU GAIA OS              ║");
+        WriteLine("╚════════════════════════════════════════╝");
+        ResetColor();
+        WriteLine("  [1] Sistema de Arquivos");
+        WriteLine("  [0] Sair");
+        LinhaSimples();
+    }
+
+    // lista de comandos do terminal
+    static void Ajuda()
+    {
+        LinhaSimples();
+        WriteLine(" Comandos disponíveis:");
+        WriteLine("  pwd                     mostra o caminho atual");
+        WriteLine("  ls                      lista o conteúdo da pasta");
+        WriteLine("  cd <pasta>              entra na pasta (cd .. volta, cd / vai à raiz)");
+        WriteLine("  mkdir <nome>            cria uma pasta");
+        WriteLine("  touch <nome> [tamanho]  cria um arquivo");
+        WriteLine("  rm <nome>               remove arquivo ou pasta");
+        WriteLine("  tree                    mostra a árvore completa");
+        WriteLine("  sair                    volta ao menu principal");
+        LinhaSimples();
+    }
+
+    // linha grossa decorativa
+    static void LinhaDupla()
+    {
+        WriteLine("════════════════════════════════════════");
+    }
+
+    // linha fina decorativa
+    static void LinhaSimples()
+    {
+        WriteLine("────────────────────────────────────────");
+    }
+
+    // mensagem de erro em vermelho
+    static void Erro(string mensagem)
+    {
+        ForegroundColor = ConsoleColor.Red;
+        WriteLine("✖ " + mensagem);
+        ResetColor();
+    }
+
+    // mensagem de sucesso em verde
+    static void Sucesso(string mensagem)
+    {
+        ForegroundColor = ConsoleColor.Green;
+        WriteLine("✔ " + mensagem);
+        ResetColor();
     }
 }
