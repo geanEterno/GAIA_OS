@@ -23,6 +23,9 @@ class Program
         bool rodando = true; // enquanto for true, o menu continua aparecendo
 
         Banner();
+
+        // carrega os dados salvos da última vez (true = achou dados no disco)
+        bool carregou = Disco.Carregar(raiz, logs);
         logs.Adicionar("SISTEMA", "Gaia OS iniciado");
 
         // mensagens de inicialização (efeito de "sistema ligando")
@@ -34,6 +37,7 @@ class Program
         //Thread.Sleep(2000);
         Sucesso("Diretório raiz criado.");
         //Thread.Sleep(2000);
+        if (carregou) Sucesso("Dados anteriores carregados do disco.");
         WriteLine();
 
         // ===== MENU PRINCIPAL =====
@@ -49,8 +53,17 @@ class Program
                 case "1":
                     Terminal(); // entra no terminal de comandos
                     break;
+                case "2":
+                    // salva a árvore e os logs em arquivos na pasta "dados"
+                    logs.Adicionar("SISTEMA", "Estado do sistema salvo");
+                    Disco.Salvar(raiz, logs);
+                    Sucesso("Estado salvo em disco.");
+                    break;
                 case "0":
                     WriteLine("Encerrando o Gaia OS...");
+                    // ao sair, salva tudo automaticamente
+                    logs.Adicionar("SISTEMA", "Gaia OS encerrado");
+                    Disco.Salvar(raiz, logs);
                     Thread.Sleep(1000);
                     rodando = false; // faz o while parar
                     break;
@@ -288,6 +301,7 @@ class Program
         WriteLine("╚════════════════════════════════════════╝");
         ResetColor();
         WriteLine("  [1] Sistema de Arquivos");
+        WriteLine("  [2] Salvar estado do sistema");
         WriteLine("  [0] Sair");
         LinhaSimples();
     }

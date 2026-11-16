@@ -8,26 +8,24 @@
     "net10.0": []
   },
   "packageFolders": {
-    "C:\\Users\\rodri\\.nuget\\packages\\": {}
+    "/home/gean/.nuget/packages/": {}
   },
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "C:\\Users\\rodri\\OneDrive\\Documentos\\GitHub\\GAIA_OS\\GaiaOS\\GaiaOS.csproj",
+      "projectUniqueName": "/home/gean/Documentos/GitHub/GAIA_OS/GaiaOS/GaiaOS.csproj",
       "projectName": "GaiaOS",
-      "projectPath": "C:\\Users\\rodri\\OneDrive\\Documentos\\GitHub\\GAIA_OS\\GaiaOS\\GaiaOS.csproj",
-      "packagesPath": "C:\\Users\\rodri\\.nuget\\packages\\",
-      "outputPath": "C:\\Users\\rodri\\OneDrive\\Documentos\\GitHub\\GAIA_OS\\GaiaOS\\obj\\",
+      "projectPath": "/home/gean/Documentos/GitHub/GAIA_OS/GaiaOS/GaiaOS.csproj",
+      "packagesPath": "/home/gean/.nuget/packages/",
+      "outputPath": "/home/gean/Documentos/GitHub/GAIA_OS/GaiaOS/obj/",
       "projectStyle": "PackageReference",
       "configFilePaths": [
-        "C:\\Users\\rodri\\AppData\\Roaming\\NuGet\\NuGet.Config",
-        "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
+        "/home/gean/.nuget/NuGet/NuGet.Config"
       ],
       "originalTargetFrameworks": [
         "net10.0"
       ],
       "sources": {
-        "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
         "https://api.nuget.org/v3/index.json": {}
       },
       "frameworks": {
@@ -69,7 +67,7 @@
             "privateAssets": "all"
           }
         },
-        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.403/PortableRuntimeIdentifierGraph.json",
+        "runtimeIdentifierGraphPath": "/usr/share/dotnet/sdk/10.0.404/PortableRuntimeIdentifierGraph.json",
         "packagesToPrune": {
           "Microsoft.CSharp": "(,4.7.32767]",
           "Microsoft.VisualBasic": "(,10.4.32767]",

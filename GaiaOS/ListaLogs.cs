@@ -7,9 +7,17 @@ class ListaLogs
     public int Quantidade;   // quantos logs existem
 
     // ===== ADICIONAR (no fim da lista) =====
+    // ===== ADICIONAR (hora de agora) =====
     public void Adicionar(string tipo, string mensagem)
     {
+        Adicionar(DateTime.Now, tipo, mensagem);
+    }
+
+    // ===== ADICIONAR (com hora informada, usado ao carregar do disco) =====
+    public void Adicionar(DateTime hora, string tipo, string mensagem)
+    {
         Log novo = new Log(tipo, mensagem);
+        novo.Hora = hora; // troco a hora de agora pela hora original
 
         if (Inicio == null)
         {
