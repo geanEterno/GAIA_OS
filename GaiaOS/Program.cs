@@ -1,5 +1,6 @@
 ﻿using System;
-using static System.Console; // assim escrevo WriteLine direto, sem "Console."
+using static System.Console;
+using System.Collections.Generic;
 
 class Program
 {
@@ -271,6 +272,46 @@ class Program
                         Write(logs.Mostrar());
                     break;
 
+                // find <nome> | find -e <extensao>: busca a partir da pasta atual
+                case "find":
+                    {
+                        if (partes.Length < 2)
+                        {
+                            Erro("Uso: find <nome>  ou  find -e <extensao>");
+                            break;
+                        }
+
+                        List<No> achados = new List<No>();
+
+                        if (partes[1] == "-e")
+                        {
+                            if (partes.Length < 3)
+                            {
+                                Erro("Uso: find -e <extensao>");
+                                break;
+                            }
+                            atual.BuscarPorExtensao(partes[2], achados);
+                            logs.Adicionar("BUSCA", "Busca por extensao: " + partes[2] + " (" + achados.Count + " resultado(s))");
+                        }
+                        else
+                        {
+                            atual.BuscarPorNome(partes[1], achados);
+                            logs.Adicionar("BUSCA", "Busca por nome: " + partes[1] + " (" + achados.Count + " resultado(s))");
+                        }
+
+                        if (achados.Count == 0)
+                        {
+                            WriteLine("Nenhum resultado.");
+                            break;
+                        }
+
+                        foreach (No no in achados)
+                        {
+                            WriteLine(no.Caminho());
+                        }
+                        break;
+                    }
+
                 // qualquer outra coisa é comando desconhecido
                 default:
                     Erro("Comando não encontrado: " + comando);
@@ -320,6 +361,8 @@ class Program
         WriteLine("  tree                    mostra a árvore completa");
         WriteLine("  sair                    volta ao menu principal");
         WriteLine("  logs [tipo]             mostra o histórico (logs tipo = ordenado por tipo)");
+        WriteLine("  find <nome>             busca por nome (a partir da pasta atual)");
+        WriteLine("  find -e <extensao>      busca por extensão (ex: find -e pdf)");
         LinhaSimples();
     }
 

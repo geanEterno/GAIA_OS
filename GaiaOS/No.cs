@@ -91,4 +91,28 @@ class No
 
         return texto;
     }
+
+    // ===== BUSCA POR NOME (DFS com recursão) =====
+    // procura em todos os descendentes desta pasta e guarda os encontrados em "resultados"
+    public void BuscarPorNome(string nome, List<No> resultados)
+    {
+        foreach (No filho in Filhos)
+        {
+            if (filho.Nome == nome) resultados.Add(filho); // achei um
+
+            // se o filho for pasta, desço nela (recursão)
+            if (filho.EhPasta) filho.BuscarPorNome(nome, resultados);
+        }
+    }
+
+    // ===== BUSCA POR EXTENSÃO (DFS com recursão) =====
+    public void BuscarPorExtensao(string extensao, List<No> resultados)
+    {
+        foreach (No filho in Filhos)
+        {
+            if (!filho.EhPasta && filho.Extensao == extensao) resultados.Add(filho);
+
+            if (filho.EhPasta) filho.BuscarPorExtensao(extensao, resultados);
+        }
+    }
 }
