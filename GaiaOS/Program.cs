@@ -10,6 +10,9 @@ class Program
     // atual: a pasta onde o usuário está agora (começa na raiz)
     static No atual = raiz;
 
+    // logs: a lista encadeada com o histórico de tudo que acontece no sistema
+    static ListaLogs logs = new ListaLogs();
+
     // ===== PONTO DE PARTIDA =====
     // o programa sempre começa executando o Main
     static void Main()
@@ -20,6 +23,7 @@ class Program
         bool rodando = true; // enquanto for true, o menu continua aparecendo
 
         Banner();
+        logs.Adicionar("SISTEMA", "Gaia OS iniciado");
 
         // mensagens de inicialização (efeito de "sistema ligando")
         WriteLine("Iniciando sistema de arquivos...");
@@ -104,19 +108,22 @@ class Program
 
                 // mkdir <nome>: cria uma pasta
                 case "mkdir":
-                    if (partes.Length < 2) // não digitou o nome
                     {
-                        Erro("Uso: mkdir <nome>");
+                        if (partes.Length < 2) // não digitou o nome
+                        {
+                            Erro("Uso: mkdir <nome>");
+                            break;
+                        }
+                        if (atual.BuscarFilho(partes[1]) != null) // já existe
+                        {
+                            Erro("Já existe: " + partes[1]);
+                            break;
+                        }
+                        atual.AdicionarFilho(new No(partes[1], true)); // true = pasta
+                        Sucesso("Pasta criada: " + partes[1]);
+                        logs.Adicionar("ARQUIVO", "Pasta criada: " + partes[1] + " em " + atual.Caminho());
                         break;
                     }
-                    if (atual.BuscarFilho(partes[1]) != null) // já existe
-                    {
-                        Erro("Já existe: " + partes[1]);
-                        break;
-                    }
-                    atual.AdicionarFilho(new No(partes[1], true)); // true = pasta
-                    Sucesso("Pasta criada: " + partes[1]);
-                    break;
 
                 // ls: lista o que tem na pasta atual
                 case "ls":
@@ -204,6 +211,7 @@ class Program
 
                         atual.AdicionarFilho(arquivo);
                         Sucesso("Arquivo criado: " + partes[1]);
+                        logs.Adicionar("ARQUIVO", "Arquivo criado: " + partes[1] + " em " + atual.Caminho());
                         break;
                     }
 
@@ -226,6 +234,7 @@ class Program
 
                         atual.Filhos.Remove(alvo);
                         Sucesso("Removido: " + partes[1]);
+                        logs.Adicionar("ARQUIVO", "Removido: " + partes[1] + " de " + atual.Caminho());
                         break;
                     }
 
@@ -233,6 +242,20 @@ class Program
                 case "tree":
                     WriteLine("📁 " + atual.Caminho());
                     Write(atual.Arvore("")); // começa sem recuo
+                    break;
+
+                // logs: mostra o histórico (use "logs tipo" para ordenar por tipo)
+                case "logs":
+                    if (logs.Quantidade == 0)
+                    {
+                        WriteLine("(nenhum log)");
+                        break;
+                    }
+
+                    if (partes.Length >= 2 && partes[1] == "tipo")
+                        Write(logs.MostrarOrdenadoPorTipo());
+                    else
+                        Write(logs.Mostrar());
                     break;
 
                 // qualquer outra coisa é comando desconhecido
@@ -255,6 +278,7 @@ class Program
         WriteLine("╚════════════════════════════════════════╝");
         ResetColor();
     }
+
     // menu principal desenhado
     static void MostrarMenu()
     {
@@ -281,6 +305,7 @@ class Program
         WriteLine("  rm <nome>               remove arquivo ou pasta");
         WriteLine("  tree                    mostra a árvore completa");
         WriteLine("  sair                    volta ao menu principal");
+        WriteLine("  logs [tipo]             mostra o histórico (logs tipo = ordenado por tipo)");
         LinhaSimples();
     }
 
