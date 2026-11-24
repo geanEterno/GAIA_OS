@@ -8,19 +8,19 @@
     "net10.0": []
   },
   "packageFolders": {
-    "/home/gean/.nuget/packages/": {}
+    "C:\\Users\\ruela\\.nuget\\packages\\": {}
   },
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "/home/gean/Documentos/GitHub/GAIA_OS/GaiaOS/GaiaOS.csproj",
+      "projectUniqueName": "C:\\Users\\ruela\\Gean\\GAIA_OS\\GaiaOS\\GaiaOS.csproj",
       "projectName": "GaiaOS",
-      "projectPath": "/home/gean/Documentos/GitHub/GAIA_OS/GaiaOS/GaiaOS.csproj",
-      "packagesPath": "/home/gean/.nuget/packages/",
-      "outputPath": "/home/gean/Documentos/GitHub/GAIA_OS/GaiaOS/obj/",
+      "projectPath": "C:\\Users\\ruela\\Gean\\GAIA_OS\\GaiaOS\\GaiaOS.csproj",
+      "packagesPath": "C:\\Users\\ruela\\.nuget\\packages\\",
+      "outputPath": "C:\\Users\\ruela\\Gean\\GAIA_OS\\GaiaOS\\obj\\",
       "projectStyle": "PackageReference",
       "configFilePaths": [
-        "/home/gean/.nuget/NuGet/NuGet.Config"
+        "C:\\Users\\ruela\\AppData\\Roaming\\NuGet\\NuGet.Config"
       ],
       "originalTargetFrameworks": [
         "net10.0"
@@ -67,7 +67,7 @@
             "privateAssets": "all"
           }
         },
-        "runtimeIdentifierGraphPath": "/usr/share/dotnet/sdk/10.0.404/PortableRuntimeIdentifierGraph.json",
+        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.403/PortableRuntimeIdentifierGraph.json",
         "packagesToPrune": {
           "Microsoft.CSharp": "(,4.7.32767]",
           "Microsoft.VisualBasic": "(,10.4.32767]",

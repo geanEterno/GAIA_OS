@@ -68,6 +68,9 @@ class Program
                     Thread.Sleep(1000);
                     rodando = false; // faz o while parar
                     break;
+                case "3":
+                    TerminalImpressao(); // entra no gerenciador de impressão
+                    break;
                 default:
                     Erro("Opção inválida");
                     break;
@@ -320,6 +323,152 @@ class Program
         }
     }
 
+    // ===== GERENCIADOR DE IMPRESSÃO =====
+    // um mini terminal só para os comandos da impressora
+    static void TerminalImpressao()
+    {
+        bool noSpooler = true;
+
+        LinhaDupla();
+        WriteLine(" Gerenciador de Impressão | digite 'ajuda' para ver os comandos");
+        LinhaDupla();
+
+        while (noSpooler)
+        {
+            ForegroundColor = ConsoleColor.Magenta;
+            Write("impressao");
+            ResetColor();
+            Write(" > ");
+
+            string entrada = ReadLine();
+            if (string.IsNullOrWhiteSpace(entrada)) continue;
+
+            string[] partes = entrada.Split(' ');
+            string comando = partes[0];
+
+            switch (comando)
+            {
+                case "ajuda":
+                    AjudaImpressao();
+                    break;
+
+                case "sair":
+                    noSpooler = false;
+                    break;
+
+                // enviar <arquivo> <paginas> <urgente|normal|baixa>
+                case "enviar":
+                    {
+                        if (partes.Length < 4)
+                        {
+                            Erro("Uso: enviar <arquivo> <paginas> <urgente|normal|baixa>");
+                            break;
+                        }
+
+                        // páginas precisa ser um número maior que zero
+                        if (!int.TryParse(partes[2], out int paginas) || paginas <= 0)
+                        {
+                            Erro("Número de páginas inválido: " + partes[2]);
+                            break;
+                        }
+
+                        // prioridade precisa ser uma das três
+                        string prioridade = partes[3].ToLower();
+                        if (prioridade != "urgente" && prioridade != "normal" && prioridade != "baixa")
+                        {
+                            Erro("Prioridade inválida (use urgente, normal ou baixa)");
+                            break;
+                        }
+
+                        // INTEGRAÇÃO: o arquivo precisa existir no sistema de arquivos
+                        List<No> achados = new List<No>();
+                        raiz.BuscarPorNome(partes[1], achados);
+
+                        No arquivo = null;
+                        foreach (No no in achados)
+                        {
+                            if (!no.EhPasta)   // só vale arquivo, pasta não imprime
+                            {
+                                arquivo = no;
+                                break;
+                            }
+                        }
+
+                        if (arquivo == null)
+                        {
+                            Erro("O arquivo não existe no sistema de arquivos: " + partes[1]);
+                            break;
+                        }
+
+                        Documento doc = spooler.Enviar(arquivo.Caminho(), paginas, prioridade);
+                        Sucesso("Documento #" + doc.Id + " enviado para a fila (" + prioridade + ")");
+                        logs.Adicionar("IMPRESSAO", "Documento #" + doc.Id + " enviado: " + doc.Arquivo + " (" + paginas + " pag, " + prioridade + ")");
+                        break;
+                    }
+
+                // fila: mostra os documentos que estão esperando
+                case "fila":
+                    Write(spooler.MostrarFila());
+                    break;
+
+                // imprimir: imprime só o próximo da fila
+                case "imprimir":
+                    {
+                        Documento doc = spooler.ImprimirProximo();
+                        if (doc == null)
+                        {
+                            WriteLine("Fila vazia.");
+                            break;
+                        }
+                        Sucesso("Impresso: #" + doc.Id + " " + doc.Arquivo + " (" + doc.Paginas + " págs)");
+                        logs.Adicionar("IMPRESSAO", "Documento #" + doc.Id + " impresso: " + doc.Arquivo);
+                        break;
+                    }
+
+                // imprimirtudo: imprime tudo até a fila esvaziar
+                case "imprimirtudo":
+                    {
+                        Documento doc = spooler.ImprimirProximo();
+                        if (doc == null)
+                        {
+                            WriteLine("Fila vazia.");
+                            break;
+                        }
+                        while (doc != null)
+                        {
+                            Sucesso("Impresso: #" + doc.Id + " " + doc.Arquivo + " (" + doc.Paginas + " págs)");
+                            logs.Adicionar("IMPRESSAO", "Documento #" + doc.Id + " impresso: " + doc.Arquivo);
+                            doc = spooler.ImprimirProximo();
+                        }
+                        break;
+                    }
+
+                // relatorio: resumo final
+                case "relatorio":
+                    Write(spooler.Relatorio());
+                    break;
+
+                default:
+                    Erro("Comando não encontrado: " + comando);
+                    break;
+            }
+        }
+    }
+
+    // lista de comandos do gerenciador de impressão
+    static void AjudaImpressao()
+    {
+        LinhaSimples();
+        WriteLine(" Comandos disponíveis:");
+        WriteLine("  enviar <arquivo> <paginas> <prioridade>   prioridade: urgente, normal ou baixa");
+        WriteLine("  fila                                      mostra os documentos esperando");
+        WriteLine("  imprimir                                  imprime o próximo da fila");
+        WriteLine("  imprimirtudo                              imprime até esvaziar a fila");
+        WriteLine("  relatorio                                 ordem, tempo total e o que sobrou");
+        WriteLine("  sair                                      volta ao menu principal");
+        LinhaSimples();
+    }
+
     // ===== PARTE VISUAL (decoração) =====
 
     // logo de abertura
@@ -343,6 +492,7 @@ class Program
         ResetColor();
         WriteLine("  [1] Sistema de Arquivos");
         WriteLine("  [2] Salvar estado do sistema");
+        WriteLine("  [3] Gerenciar impressão");
         WriteLine("  [0] Sair");
         LinhaSimples();
     }
@@ -393,4 +543,8 @@ class Program
         WriteLine("✔ " + mensagem);
         ResetColor();
     }
+
+    // spooler: o gerenciador da fila de impressão
+    static Spooler spooler = new Spooler();
+
 }
