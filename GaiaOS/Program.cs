@@ -1,6 +1,7 @@
 ﻿using System;
 using static System.Console;
 using System.Collections.Generic;
+using System.Threading;
 
 class Program
 {
@@ -13,6 +14,12 @@ class Program
 
     // logs: a lista encadeada com o histórico de tudo que acontece no sistema
     static ListaLogs logs = new ListaLogs();
+
+    // spooler: o gerenciador da fila de impressão
+    static Spooler spooler = new Spooler();
+
+    // processos: o gerenciador da fila de processos da CPU
+    static GerenciadorProcessos processos = new GerenciadorProcessos();
 
     // ===== PONTO DE PARTIDA =====
     // o programa sempre começa executando o Main
@@ -31,13 +38,9 @@ class Program
 
         // mensagens de inicialização (efeito de "sistema ligando")
         WriteLine("Iniciando sistema de arquivos...");
-        //Thread.Sleep(2000); // pausa de 2s (deixo comentado enquanto programo)
         Sucesso("Sistema de arquivos inicializado.");
-        //Thread.Sleep(2000);
         WriteLine("Criando diretório raiz...");
-        //Thread.Sleep(2000);
         Sucesso("Diretório raiz criado.");
-        //Thread.Sleep(2000);
         if (carregou) Sucesso("Dados anteriores carregados do disco.");
         WriteLine();
 
@@ -60,6 +63,12 @@ class Program
                     Disco.Salvar(raiz, logs);
                     Sucesso("Estado salvo em disco.");
                     break;
+                case "3":
+                    TerminalImpressao(); // entra no gerenciador de impressão
+                    break;
+                case "4":
+                    TerminalProcessos(); // entra no gerenciador de processos
+                    break;
                 case "0":
                     WriteLine("Encerrando o Gaia OS...");
                     // ao sair, salva tudo automaticamente
@@ -67,9 +76,6 @@ class Program
                     Disco.Salvar(raiz, logs);
                     Thread.Sleep(1000);
                     rodando = false; // faz o while parar
-                    break;
-                case "3":
-                    TerminalImpressao(); // entra no gerenciador de impressão
                     break;
                 default:
                     Erro("Opção inválida");
@@ -133,12 +139,12 @@ class Program
                         }
                         if (atual.BuscarFilho(partes[1]) != null) // já existe
                         {
-                            Erro("Já existe: " + partes[1]);
+                            Erro($"Já existe: {partes[1]}");
                             break;
                         }
                         atual.AdicionarFilho(new No(partes[1], true)); // true = pasta
-                        Sucesso("Pasta criada: " + partes[1]);
-                        logs.Adicionar("ARQUIVO", "Pasta criada: " + partes[1] + " em " + atual.Caminho());
+                        Sucesso($"Pasta criada: {partes[1]}");
+                        logs.Adicionar("ARQUIVO", $"Pasta criada: {partes[1]} em {atual.Caminho()}");
                         break;
                     }
 
@@ -154,12 +160,12 @@ class Program
                         if (filho.EhPasta)
                         {
                             ForegroundColor = ConsoleColor.Yellow; // pastas em amarelo
-                            WriteLine("📁 " + filho.Nome);
+                            WriteLine($"📁 {filho.Nome}");
                             ResetColor();
                         }
                         else
                         {
-                            WriteLine("📄 " + filho.Nome);
+                            WriteLine($"📄 {filho.Nome}");
                         }
                     }
                     break;
@@ -191,9 +197,9 @@ class Program
                         No destino = atual.BuscarFilho(partes[1]);
 
                         if (destino == null)
-                            Erro("Pasta não encontrada: " + partes[1]);
+                            Erro($"Pasta não encontrada: {partes[1]}");
                         else if (!destino.EhPasta) // o ! significa "não"
-                            Erro("Não é uma pasta: " + partes[1]);
+                            Erro($"Não é uma pasta: {partes[1]}");
                         else
                             atual = destino; // agora a pasta atual é o destino
 
@@ -211,7 +217,7 @@ class Program
 
                         if (atual.BuscarFilho(partes[1]) != null)
                         {
-                            Erro("Já existe: " + partes[1]);
+                            Erro($"Já existe: {partes[1]}");
                             break;
                         }
 
@@ -227,8 +233,8 @@ class Program
                             arquivo.Tamanho = tam;
 
                         atual.AdicionarFilho(arquivo);
-                        Sucesso("Arquivo criado: " + partes[1]);
-                        logs.Adicionar("ARQUIVO", "Arquivo criado: " + partes[1] + " em " + atual.Caminho());
+                        Sucesso($"Arquivo criado: {partes[1]}");
+                        logs.Adicionar("ARQUIVO", $"Arquivo criado: {partes[1]} em {atual.Caminho()}");
                         break;
                     }
 
@@ -245,19 +251,19 @@ class Program
 
                         if (alvo == null)
                         {
-                            Erro("Não encontrado: " + partes[1]);
+                            Erro($"Não encontrado: {partes[1]}");
                             break;
                         }
 
                         atual.Filhos.Remove(alvo);
-                        Sucesso("Removido: " + partes[1]);
-                        logs.Adicionar("ARQUIVO", "Removido: " + partes[1] + " de " + atual.Caminho());
+                        Sucesso($"Removido: {partes[1]}");
+                        logs.Adicionar("ARQUIVO", $"Removido: {partes[1]} de {atual.Caminho()}");
                         break;
                     }
 
                 // tree: mostra a árvore a partir da pasta atual
                 case "tree":
-                    WriteLine("📁 " + atual.Caminho());
+                    WriteLine($"📁 {atual.Caminho()}");
                     Write(atual.Arvore("")); // começa sem recuo
                     break;
 
@@ -294,12 +300,12 @@ class Program
                                 break;
                             }
                             atual.BuscarPorExtensao(partes[2], achados);
-                            logs.Adicionar("BUSCA", "Busca por extensao: " + partes[2] + " (" + achados.Count + " resultado(s))");
+                            logs.Adicionar("BUSCA", $"Busca por extensao: {partes[2]} ({achados.Count} resultado(s))");
                         }
                         else
                         {
                             atual.BuscarPorNome(partes[1], achados);
-                            logs.Adicionar("BUSCA", "Busca por nome: " + partes[1] + " (" + achados.Count + " resultado(s))");
+                            logs.Adicionar("BUSCA", $"Busca por nome: {partes[1]} ({achados.Count} resultado(s))");
                         }
 
                         if (achados.Count == 0)
@@ -317,7 +323,7 @@ class Program
 
                 // qualquer outra coisa é comando desconhecido
                 default:
-                    Erro("Comando não encontrado: " + comando);
+                    Erro($"Comando não encontrado: {comando}");
                     break;
             }
         }
@@ -368,7 +374,7 @@ class Program
                         // páginas precisa ser um número maior que zero
                         if (!int.TryParse(partes[2], out int paginas) || paginas <= 0)
                         {
-                            Erro("Número de páginas inválido: " + partes[2]);
+                            Erro($"Número de páginas inválido: {partes[2]}");
                             break;
                         }
 
@@ -396,13 +402,13 @@ class Program
 
                         if (arquivo == null)
                         {
-                            Erro("O arquivo não existe no sistema de arquivos: " + partes[1]);
+                            Erro($"O arquivo não existe no sistema de arquivos: {partes[1]}");
                             break;
                         }
 
                         Documento doc = spooler.Enviar(arquivo.Caminho(), paginas, prioridade);
-                        Sucesso("Documento #" + doc.Id + " enviado para a fila (" + prioridade + ")");
-                        logs.Adicionar("IMPRESSAO", "Documento #" + doc.Id + " enviado: " + doc.Arquivo + " (" + paginas + " pag, " + prioridade + ")");
+                        Sucesso($"Documento #{doc.Id} enviado para a fila ({prioridade})");
+                        logs.Adicionar("IMPRESSAO", $"Documento #{doc.Id} enviado: {doc.Arquivo} ({paginas} pag, {prioridade})");
                         break;
                     }
 
@@ -420,8 +426,8 @@ class Program
                             WriteLine("Fila vazia.");
                             break;
                         }
-                        Sucesso("Impresso: #" + doc.Id + " " + doc.Arquivo + " (" + doc.Paginas + " págs)");
-                        logs.Adicionar("IMPRESSAO", "Documento #" + doc.Id + " impresso: " + doc.Arquivo);
+                        Sucesso($"Impresso: #{doc.Id} {doc.Arquivo} ({doc.Paginas} págs)");
+                        logs.Adicionar("IMPRESSAO", $"Documento #{doc.Id} impresso: {doc.Arquivo}");
                         break;
                     }
 
@@ -436,8 +442,8 @@ class Program
                         }
                         while (doc != null)
                         {
-                            Sucesso("Impresso: #" + doc.Id + " " + doc.Arquivo + " (" + doc.Paginas + " págs)");
-                            logs.Adicionar("IMPRESSAO", "Documento #" + doc.Id + " impresso: " + doc.Arquivo);
+                            Sucesso($"Impresso: #{doc.Id} {doc.Arquivo} ({doc.Paginas} págs)");
+                            logs.Adicionar("IMPRESSAO", $"Documento #{doc.Id} impresso: {doc.Arquivo}");
                             doc = spooler.ImprimirProximo();
                         }
                         break;
@@ -449,10 +455,125 @@ class Program
                     break;
 
                 default:
-                    Erro("Comando não encontrado: " + comando);
+                    Erro($"Comando não encontrado: {comando}");
                     break;
             }
         }
+    }
+
+    // ===== GERENCIADOR DE PROCESSOS =====
+    // um mini terminal para criar e executar processos na CPU
+    static void TerminalProcessos()
+    {
+        bool nosProcessos = true;
+
+        LinhaDupla();
+        WriteLine(" Gerenciador de Processos | digite 'ajuda' para ver os comandos");
+        LinhaDupla();
+
+        while (nosProcessos)
+        {
+            ForegroundColor = ConsoleColor.Yellow;
+            Write("processos");
+            ResetColor();
+            Write(" > ");
+
+            string entrada = ReadLine();
+            if (string.IsNullOrWhiteSpace(entrada)) continue;
+
+            string[] partes = entrada.Split(' ');
+            string comando = partes[0];
+
+            switch (comando)
+            {
+                case "ajuda":
+                    AjudaProcessos();
+                    break;
+
+                case "sair":
+                    nosProcessos = false;
+                    break;
+
+                // criar <nome> <prioridade> <tempo>
+                case "criar":
+                    {
+                        if (partes.Length < 4)
+                        {
+                            Erro("Uso: criar <nome> <prioridade> <tempo>");
+                            break;
+                        }
+
+                        if (!int.TryParse(partes[2], out int prioridade))
+                        {
+                            Erro($"Prioridade inválida: {partes[2]}");
+                            break;
+                        }
+
+                        if (!int.TryParse(partes[3], out int tempo) || tempo <= 0)
+                        {
+                            Erro($"Tempo inválido: {partes[3]}");
+                            break;
+                        }
+
+                        Processo p = processos.Criar(partes[1], prioridade, tempo);
+                        Sucesso($"Processo #{p.Id} criado ({p.Nome} | prioridade {p.Prioridade} | tempo {p.TempoExec})");
+                        logs.Adicionar("PROCESSO", $"Processo #{p.Id} ({p.Nome}) criado com prioridade {p.Prioridade}");
+                        break;
+                    }
+
+                // fila: exibe a fila de prontos
+                case "fila":
+                    Write(processos.MostrarFila());
+                    break;
+
+                // executar: executa o processo de maior prioridade
+                case "executar":
+                    {
+                        Processo p = processos.ExecutarProximo(logs);
+                        if (p == null)
+                        {
+                            WriteLine("Nenhum processo na fila.");
+                            break;
+                        }
+                        Sucesso($"Processo #{p.Id} ({p.Nome}) concluído! Relógio atual: {processos.Relogio}");
+                        break;
+                    }
+
+                // executartudo: executa toda a fila até esvaziar
+                case "executartudo":
+                    {
+                        int qtd = processos.ExecutarTodos(logs);
+                        if (qtd == 0)
+                            WriteLine("Nenhum processo na fila.");
+                        else
+                            Sucesso($"{qtd} processo(s) finalizado(s)! Relógio atual: {processos.Relogio}");
+                        break;
+                    }
+
+                // historico: mostra os processos já finalizados
+                case "historico":
+                    Write(processos.MostrarHistorico());
+                    break;
+
+                default:
+                    Erro($"Comando não encontrado: {comando}");
+                    break;
+            }
+        }
+    }
+
+    // lista de comandos do gerenciador de processos
+    static void AjudaProcessos()
+    {
+        LinhaSimples();
+        WriteLine(" Comandos disponíveis:");
+        WriteLine("  criar <nome> <prioridade> <tempo>   cria um processo na fila de prontos");
+        WriteLine("  fila                                mostra a fila ordenada por prioridade");
+        WriteLine("  executar                            executa o processo de maior prioridade");
+        WriteLine("  executartudo                        executa todos os processos da fila");
+        WriteLine("  historico                           mostra os processos finalizados");
+        WriteLine("  sair                                volta ao menu principal");
+        LinhaSimples();
     }
 
     // lista de comandos do gerenciador de impressão
@@ -493,6 +614,7 @@ class Program
         WriteLine("  [1] Sistema de Arquivos");
         WriteLine("  [2] Salvar estado do sistema");
         WriteLine("  [3] Gerenciar impressão");
+        WriteLine("  [4] Gerenciar processos");
         WriteLine("  [0] Sair");
         LinhaSimples();
     }
@@ -532,7 +654,7 @@ class Program
     static void Erro(string mensagem)
     {
         ForegroundColor = ConsoleColor.Red;
-        WriteLine("✖ " + mensagem);
+        WriteLine($"✖ {mensagem}");
         ResetColor();
     }
 
@@ -540,11 +662,7 @@ class Program
     static void Sucesso(string mensagem)
     {
         ForegroundColor = ConsoleColor.Green;
-        WriteLine("✔ " + mensagem);
+        WriteLine($"✔ {mensagem}");
         ResetColor();
     }
-
-    // spooler: o gerenciador da fila de impressão
-    static Spooler spooler = new Spooler();
-
 }

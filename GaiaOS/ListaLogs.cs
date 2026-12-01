@@ -6,7 +6,6 @@ class ListaLogs
     public Log Fim;          // último log da lista
     public int Quantidade;   // quantos logs existem
 
-    // ===== ADICIONAR (no fim da lista) =====
     // ===== ADICIONAR (hora de agora) =====
     public void Adicionar(string tipo, string mensagem)
     {
@@ -34,11 +33,10 @@ class ListaLogs
 
     // ===== FORMATAR UM LOG =====
     // transforma um log em uma linha de texto
+    // {item.Hora:HH:mm:ss} formata a hora; {item.Tipo,-10} completa com espaços até 10 caracteres
     private string Formatar(Log item)
     {
-        return "[" + item.Hora.ToString("HH:mm:ss") + "] "
-             + item.Tipo.PadRight(8) + " | "
-             + item.Mensagem + "\n";
+        return $"[{item.Hora:HH:mm:ss}] {item.Tipo,-10} | {item.Mensagem}\n";
     }
 
     // ===== MOSTRAR EM ORDEM CRONOLÓGICA =====

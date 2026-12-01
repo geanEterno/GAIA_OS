@@ -36,7 +36,7 @@ class No
         while (no.Pai != null)
         {
             // coloco o nome na FRENTE do que já tinha, para ficar na ordem certa
-            caminho = "/" + no.Nome + caminho;
+            caminho = $"/{no.Nome}{caminho}";
             no = no.Pai; // subo um nível
         }
         return caminho;
@@ -81,11 +81,12 @@ class No
             string ramo = ultimo ? "└── " : "├── ";
             string icone = filho.EhPasta ? "📁 " : "📄 ";
 
-            texto += recuo + ramo + icone + filho.Nome + "\n";
+            texto += $"{recuo}{ramo}{icone}{filho.Nome}\n";
 
             // RECURSÃO: o filho monta a árvore dele e eu somo ao texto.
             // Se este era o último, não precisa da barra "│" na margem dos filhos
-            string novoRecuo = recuo + (ultimo ? "    " : "│   ");
+            string continuacao = ultimo ? "    " : "│   ";
+            string novoRecuo = $"{recuo}{continuacao}";
             texto += filho.Arvore(novoRecuo);
         }
 

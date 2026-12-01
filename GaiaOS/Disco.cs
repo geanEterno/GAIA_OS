@@ -24,7 +24,7 @@ static class Disco
         Log item = logs.Inicio;
         while (item != null)
         {
-            linhasLogs.Add(item.Hora.ToString("yyyy-MM-dd HH:mm:ss") + ";" + item.Tipo + ";" + item.Mensagem);
+            linhasLogs.Add($"{item.Hora:yyyy-MM-dd HH:mm:ss};{item.Tipo};{item.Mensagem}");
             item = item.Proximo;
         }
         File.WriteAllLines(ArqLogs, linhasLogs);
@@ -38,8 +38,7 @@ static class Disco
             string tipo = "A"; // A = arquivo
             if (filho.EhPasta) tipo = "D"; // D = diretório (pasta)
 
-            linhas.Add(profundidade + ";" + tipo + ";" + filho.Nome + ";" + filho.Extensao + ";"
-                     + filho.Tamanho + ";" + filho.DataCriacao.ToString("yyyy-MM-dd HH:mm:ss"));
+            linhas.Add($"{profundidade};{tipo};{filho.Nome};{filho.Extensao};{filho.Tamanho};{filho.DataCriacao:yyyy-MM-dd HH:mm:ss}");
 
             if (filho.EhPasta) SalvarNo(filho, profundidade + 1, linhas);
         }

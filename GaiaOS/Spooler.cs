@@ -71,26 +71,27 @@ class Spooler
     // ===== TEXTOS PARA MOSTRAR =====
     string Descrever(Documento d)
     {
-        return "#" + d.Id + " " + d.Arquivo + " (" + d.Paginas + " págs)";
+        return $"#{d.Id} {d.Arquivo} ({d.Paginas} págs)";
     }
 
     string MostrarUmaFila(string titulo, Queue<Documento> fila)
     {
-        string texto = titulo + ":\n";
+        string texto = $"{titulo}:\n";
         if (fila.Count == 0) texto += "  (vazia)\n";
 
         foreach (Documento d in fila)   // percorre a fila sem tirar ninguém dela
         {
-            texto += "  " + Descrever(d) + "\n";
+            texto += $"  {Descrever(d)}\n";
         }
         return texto;
     }
 
     public string MostrarFila()
     {
-        return MostrarUmaFila("URGENTE", urgentes)
-             + MostrarUmaFila("NORMAL", normais)
-             + MostrarUmaFila("BAIXA", baixas);
+        string urg = MostrarUmaFila("URGENTE", urgentes);
+        string nor = MostrarUmaFila("NORMAL", normais);
+        string bai = MostrarUmaFila("BAIXA", baixas);
+        return $"{urg}{nor}{bai}";
     }
 
     // ===== RELATÓRIO FINAL =====
@@ -102,14 +103,12 @@ class Spooler
         int n = 1;
         foreach (Documento d in Impressos)
         {
-            texto += "  " + n + ". " + Descrever(d) + " [" + d.Prioridade + "]\n";
+            texto += $"  {n}. {Descrever(d)} [{d.Prioridade}]\n";
             n++;
         }
 
-        texto += "Tempo total de impressão: " + TempoTotal + " unidades (1 por página)\n";
-        texto += "Enviados por prioridade: urgente " + EnviadosUrgentes
-               + " | normal " + EnviadosNormais
-               + " | baixa " + EnviadosBaixas + "\n";
+        texto += $"Tempo total de impressão: {TempoTotal} unidades (1 por página)\n";
+        texto += $"Enviados por prioridade: urgente {EnviadosUrgentes} | normal {EnviadosNormais} | baixa {EnviadosBaixas}\n";
 
         texto += "Ainda na fila:\n";
         if (Pendentes() == 0) texto += "  (nenhum)\n";

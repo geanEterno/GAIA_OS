@@ -1,8 +1,13 @@
 {
   "version": 2,
-  "dgSpecHash": "rKM9Z6fJNu0=",
+  "dgSpecHash": "gXoZaLRhzfs=",
   "success": true,
-  "projectFilePath": "C:\\Users\\ruela\\Gean\\GAIA_OS\\GaiaOS\\GaiaOS.csproj",
-  "expectedPackageFiles": [],
+  "projectFilePath": "C:\\Users\\rodri\\Projetos\\GAIA_OS\\GaiaOS\\GaiaOS.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\rodri\\.nuget\\packages\\microsoft.netcore.app.ref\\10.0.15\\microsoft.netcore.app.ref.10.0.15.nupkg.sha512",
+    "C:\\Users\\rodri\\.nuget\\packages\\microsoft.windowsdesktop.app.ref\\10.0.15\\microsoft.windowsdesktop.app.ref.10.0.15.nupkg.sha512",
+    "C:\\Users\\rodri\\.nuget\\packages\\microsoft.aspnetcore.app.ref\\10.0.15\\microsoft.aspnetcore.app.ref.10.0.15.nupkg.sha512",
+    "C:\\Users\\rodri\\.nuget\\packages\\microsoft.netcore.app.host.win-x64\\10.0.15\\microsoft.netcore.app.host.win-x64.10.0.15.nupkg.sha512"
+  ],
   "logs": []
 }
