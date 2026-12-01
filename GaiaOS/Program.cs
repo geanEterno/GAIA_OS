@@ -41,10 +41,18 @@ class Program
 
         // mensagens de inicialização (efeito de "sistema ligando")
         WriteLine("Iniciando sistema de arquivos...");
+        Thread.Sleep(800);
         Sucesso("Sistema de arquivos inicializado.");
+        Thread.Sleep(800);
         WriteLine("Criando diretório raiz...");
+        Thread.Sleep(800);
         Sucesso("Diretório raiz criado.");
-        if (carregou) Sucesso("Dados anteriores carregados do disco.");
+        Thread.Sleep(800);
+        if (carregou)
+        {
+            Sucesso("Dados anteriores carregados do disco.");
+            Thread.Sleep(800);
+        }
         WriteLine();
 
         // ===== MENU PRINCIPAL =====
@@ -74,6 +82,9 @@ class Program
                     break;
                 case "5":
                     TerminalMemoria(); // entra no gerenciador de memória
+                    break;
+                case "6":
+                    MenuLogsRelatorios(); // exibe logs ordenados e relatórios consolidados
                     break;
                 case "0":
                     WriteLine("Encerrando o Gaia OS...");
@@ -669,6 +680,46 @@ class Program
         }
     }
 
+    // ===== MENU DE LOGS E RELATÓRIOS =====
+    static void MenuLogsRelatorios()
+    {
+        LinhaDupla();
+        WriteLine(" Logs e Relatórios do Gaia OS");
+        LinhaDupla();
+        WriteLine("  [1] Logs em ordem cronológica");
+        WriteLine("  [2] Logs ordenados por tipo (Insertion Sort)");
+        WriteLine("  [3] Histórico de processos finalizados");
+        WriteLine("  [4] Relatório da fila de impressão");
+        WriteLine("  [5] Estado atual da memória RAM");
+        LinhaSimples();
+        Write("Escolha: ");
+        string escolha = ReadLine();
+
+        LinhaSimples();
+        switch (escolha)
+        {
+            case "1":
+                Write(logs.Quantidade == 0 ? "(nenhum log)\n" : logs.Mostrar());
+                break;
+            case "2":
+                Write(logs.Quantidade == 0 ? "(nenhum log)\n" : logs.MostrarOrdenadoPorTipo());
+                break;
+            case "3":
+                Write(processos.MostrarHistorico());
+                break;
+            case "4":
+                Write(spooler.Relatorio());
+                break;
+            case "5":
+                Write(memoria.Show());
+                break;
+            default:
+                Erro("Opção inválida.");
+                break;
+        }
+        LinhaSimples();
+    }
+
     // lista de comandos do gerenciador de memória
     static void AjudaMemoria()
     {
@@ -735,6 +786,7 @@ class Program
         WriteLine("  [3] Gerenciar impressão");
         WriteLine("  [4] Gerenciar processos");
         WriteLine("  [5] Gerenciar memória");
+        WriteLine("  [6] Exibir logs e relatórios");
         WriteLine("  [0] Sair");
         LinhaSimples();
     }

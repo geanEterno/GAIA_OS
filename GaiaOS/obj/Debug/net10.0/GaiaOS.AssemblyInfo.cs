@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("GaiaOS")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+bacf30386738cc0716bd2164e402d56b2e4412c3")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+462d5420d7e6636bc16048421fc4f90daa5e494d")]
 [assembly: System.Reflection.AssemblyProductAttribute("GaiaOS")]
 [assembly: System.Reflection.AssemblyTitleAttribute("GaiaOS")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
