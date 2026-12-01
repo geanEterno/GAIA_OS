@@ -21,6 +21,9 @@ class Program
     // processos: o gerenciador da fila de processos da CPU
     static GerenciadorProcessos processos = new GerenciadorProcessos();
 
+    // memoria: o gerenciador da memória RAM (50 unidades)
+    static GerenciadorMemoria memoria = new GerenciadorMemoria(50);
+
     // ===== PONTO DE PARTIDA =====
     // o programa sempre começa executando o Main
     static void Main()
@@ -68,6 +71,9 @@ class Program
                     break;
                 case "4":
                     TerminalProcessos(); // entra no gerenciador de processos
+                    break;
+                case "5":
+                    TerminalMemoria(); // entra no gerenciador de memória
                     break;
                 case "0":
                     WriteLine("Encerrando o Gaia OS...");
@@ -562,6 +568,119 @@ class Program
         }
     }
 
+    // ===== GERENCIADOR DE MEMÓRIA =====
+    // um mini terminal para alocar, liberar e visualizar blocos da RAM
+    static void TerminalMemoria()
+    {
+        bool naMemoria = true;
+
+        LinhaDupla();
+        WriteLine(" Gerenciador de Memória (First Fit) | digite 'ajuda' para ver os comandos");
+        LinhaDupla();
+
+        while (naMemoria)
+        {
+            ForegroundColor = ConsoleColor.Blue;
+            Write("memoria");
+            ResetColor();
+            Write(" > ");
+
+            string entrada = ReadLine();
+            if (string.IsNullOrWhiteSpace(entrada)) continue;
+
+            string[] partes = entrada.Split(' ');
+            string comando = partes[0];
+
+            switch (comando)
+            {
+                case "ajuda":
+                    AjudaMemoria();
+                    break;
+
+                case "sair":
+                    naMemoria = false;
+                    break;
+
+                // malloc <tamanho>: aloca um bloco na RAM
+                case "malloc":
+                    {
+                        if (partes.Length < 2)
+                        {
+                            Erro("Uso: malloc <tamanho>");
+                            break;
+                        }
+
+                        if (!int.TryParse(partes[1], out int tamanho) || tamanho <= 0)
+                        {
+                            Erro($"Tamanho inválido: {partes[1]}");
+                            break;
+                        }
+
+                        int id = memoria.Malloc(tamanho);
+                        if (id == -1)
+                        {
+                            Erro($"Memória insuficiente para alocar {tamanho} unidades.");
+                            logs.Adicionar("MEMORIA", $"Falha ao alocar {tamanho} unidades (memória insuficiente)");
+                        }
+                        else
+                        {
+                            Sucesso($"Bloco #{id} alocado ({tamanho} unidades)");
+                            logs.Adicionar("MEMORIA", $"Bloco #{id} alocado com {tamanho} unidades");
+                        }
+                        break;
+                    }
+
+                // free <id>: libera o bloco ocupado pelo ID
+                case "free":
+                    {
+                        if (partes.Length < 2)
+                        {
+                            Erro("Uso: free <id>");
+                            break;
+                        }
+
+                        if (!int.TryParse(partes[1], out int id))
+                        {
+                            Erro($"ID inválido: {partes[1]}");
+                            break;
+                        }
+
+                        if (memoria.Free(id))
+                        {
+                            Sucesso($"Bloco #{id} liberado.");
+                            logs.Adicionar("MEMORIA", $"Bloco #{id} liberado da memória");
+                        }
+                        else
+                        {
+                            Erro($"Bloco #{id} não encontrado ou já está livre.");
+                        }
+                        break;
+                    }
+
+                // show: mostra o mapa visual da RAM
+                case "show":
+                    Write(memoria.Show());
+                    break;
+
+                default:
+                    Erro($"Comando não encontrado: {comando}");
+                    break;
+            }
+        }
+    }
+
+    // lista de comandos do gerenciador de memória
+    static void AjudaMemoria()
+    {
+        LinhaSimples();
+        WriteLine(" Comandos disponíveis:");
+        WriteLine("  malloc <tamanho>   aloca bloco de memória (First Fit)");
+        WriteLine("  free <id>          libera o bloco ocupado pelo ID");
+        WriteLine("  show               exibe o estado visual da memória RAM");
+        WriteLine("  sair               volta ao menu principal");
+        LinhaSimples();
+    }
+
     // lista de comandos do gerenciador de processos
     static void AjudaProcessos()
     {
@@ -615,6 +734,7 @@ class Program
         WriteLine("  [2] Salvar estado do sistema");
         WriteLine("  [3] Gerenciar impressão");
         WriteLine("  [4] Gerenciar processos");
+        WriteLine("  [5] Gerenciar memória");
         WriteLine("  [0] Sair");
         LinhaSimples();
     }
