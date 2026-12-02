@@ -90,3 +90,18 @@ C:\Users\rodri\Projetos\GAIA_OS\GaiaOS\obj\Debug\net10.0\GaiaOS.pdb
 C:\Users\rodri\Projetos\GAIA_OS\GaiaOS\obj\Debug\net10.0\GaiaOS.genruntimeconfig.cache
 C:\Users\rodri\Projetos\GAIA_OS\GaiaOS\obj\Debug\net10.0\ref\GaiaOS.dll
 C:\Users\rodri\Projetos\GAIA_OS\GaiaOS\obj\Debug\net10.0\GaiaOS.csproj.Up2Date
+C:\Users\ruela\Gean\Trabalho Natan\GAIA_OS\GaiaOS\bin\Debug\net10.0\GaiaOS.exe
+C:\Users\ruela\Gean\Trabalho Natan\GAIA_OS\GaiaOS\bin\Debug\net10.0\GaiaOS.deps.json
+C:\Users\ruela\Gean\Trabalho Natan\GAIA_OS\GaiaOS\bin\Debug\net10.0\GaiaOS.runtimeconfig.json
+C:\Users\ruela\Gean\Trabalho Natan\GAIA_OS\GaiaOS\bin\Debug\net10.0\GaiaOS.dll
+C:\Users\ruela\Gean\Trabalho Natan\GAIA_OS\GaiaOS\bin\Debug\net10.0\GaiaOS.pdb
+C:\Users\ruela\Gean\Trabalho Natan\GAIA_OS\GaiaOS\obj\Debug\net10.0\GaiaOS.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\ruela\Gean\Trabalho Natan\GAIA_OS\GaiaOS\obj\Debug\net10.0\GaiaOS.AssemblyInfoInputs.cache
+C:\Users\ruela\Gean\Trabalho Natan\GAIA_OS\GaiaOS\obj\Debug\net10.0\GaiaOS.AssemblyInfo.cs
+C:\Users\ruela\Gean\Trabalho Natan\GAIA_OS\GaiaOS\obj\Debug\net10.0\GaiaOS.csproj.CoreCompileInputs.cache
+C:\Users\ruela\Gean\Trabalho Natan\GAIA_OS\GaiaOS\obj\Debug\net10.0\GaiaOS.sourcelink.json
+C:\Users\ruela\Gean\Trabalho Natan\GAIA_OS\GaiaOS\obj\Debug\net10.0\GaiaOS.dll
+C:\Users\ruela\Gean\Trabalho Natan\GAIA_OS\GaiaOS\obj\Debug\net10.0\refint\GaiaOS.dll
+C:\Users\ruela\Gean\Trabalho Natan\GAIA_OS\GaiaOS\obj\Debug\net10.0\GaiaOS.pdb
+C:\Users\ruela\Gean\Trabalho Natan\GAIA_OS\GaiaOS\obj\Debug\net10.0\GaiaOS.genruntimeconfig.cache
+C:\Users\ruela\Gean\Trabalho Natan\GAIA_OS\GaiaOS\obj\Debug\net10.0\ref\GaiaOS.dll

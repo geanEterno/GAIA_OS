@@ -87,13 +87,25 @@ class Program
                     MenuLogsRelatorios(); // exibe logs ordenados e relatórios consolidados
                     break;
                 case "0":
-                    WriteLine("Encerrando o Gaia OS...");
-                    // ao sair, salva tudo automaticamente
-                    logs.Adicionar("SISTEMA", "Gaia OS encerrado");
-                    Disco.Salvar(raiz, logs);
-                    Thread.Sleep(1000);
-                    rodando = false; // faz o while parar
-                    break;
+                    {
+                        ForegroundColor = ConsoleColor.Yellow;
+                        Write("Tem certeza que deseja encerrar sem salvar? (s/n): ");
+                        ResetColor();
+
+                        string resp = (ReadLine() ?? "").Trim().ToLower();
+
+                        if (resp == "s" || resp == "sim")
+                        {
+                            WriteLine("Encerrando o Gaia OS...");
+                            Thread.Sleep(1000);
+                            rodando = false; // faz o while parar
+                        }
+                        else
+                        {
+                            WriteLine("Retornando ao menu principal...");
+                        }
+                        break;
+                    }
                 default:
                     Erro("Opção inválida");
                     break;

@@ -1,9 +1,0 @@
-2026-11-30 21:26:50;SISTEMA;Gaia OS iniciado
-2026-11-30 21:28:29;ARQUIVO;Arquivo criado: relatorio.pdf em /
-2026-11-30 21:28:29;BUSCA;Busca por nome: relatorio.pdf (1 resultado(s))
-2026-11-30 21:28:43;IMPRESSAO;Documento #1 enviado: /relatorio.pdf (5 pag, urgente)
-2026-11-30 21:28:43;IMPRESSAO;Documento #1 impresso: /relatorio.pdf
-2026-11-30 21:28:51;PROCESSO;Processo #1 (compilador.exe) criado com prioridade 4
-2026-11-30 21:28:52;PROCESSO;Processo #1 (compilador.exe) finalizado no relógio 2
-2026-11-30 21:28:58;MEMORIA;Bloco #1 alocado com 12 unidades
-2026-11-30 21:30:41;SISTEMA;Gaia OS encerrado
