@@ -24,6 +24,9 @@ class Program
     // memoria: o gerenciador da memória RAM (50 unidades)
     static GerenciadorMemoria memoria = new GerenciadorMemoria(50);
 
+    // guarda quantos logs já estavam gravados no disco no último salvamento
+    static int ultimoLogSalvo = 0;
+
     // ===== PONTO DE PARTIDA =====
     // o programa sempre começa executando o Main
     static void Main()
@@ -38,6 +41,7 @@ class Program
         // carrega os dados salvos da última vez (true = achou dados no disco)
         bool carregou = Disco.Carregar(raiz, logs);
         logs.Adicionar("SISTEMA", "Gaia OS iniciado");
+        ultimoLogSalvo = logs.Quantidade;
 
         // mensagens de inicialização (efeito de "sistema ligando")
         WriteLine("Iniciando sistema de arquivos...");
@@ -72,6 +76,7 @@ class Program
                     // salva a árvore e os logs em arquivos na pasta "dados"
                     logs.Adicionar("SISTEMA", "Estado do sistema salvo");
                     Disco.Salvar(raiz, logs);
+                    ultimoLogSalvo = logs.Quantidade;
                     Sucesso("Estado salvo em disco.");
                     break;
                 case "3":
@@ -88,22 +93,24 @@ class Program
                     break;
                 case "0":
                     {
-                        ForegroundColor = ConsoleColor.Yellow;
-                        Write("Tem certeza que deseja encerrar sem salvar? (s/n): ");
-                        ResetColor();
-
-                        string resp = (ReadLine() ?? "").Trim().ToLower();
-
-                        if (resp == "s" || resp == "sim")
+                        if (logs.Quantidade != ultimoLogSalvo)
                         {
-                            WriteLine("Encerrando o Gaia OS...");
-                            Thread.Sleep(1000);
-                            rodando = false; // faz o while parar
+                            ForegroundColor = ConsoleColor.Yellow;
+                            Write("Existem alterações não salvas. Tem certeza que deseja encerrar sem salvar? (s/n): ");
+                            ResetColor();
+
+                            string resp = (ReadLine() ?? "").Trim().ToLower();
+
+                            if (resp != "s" && resp != "sim")
+                            {
+                                WriteLine("Retornando ao menu principal...");
+                                break;
+                            }
                         }
-                        else
-                        {
-                            WriteLine("Retornando ao menu principal...");
-                        }
+
+                        WriteLine("Encerrando o Gaia OS...");
+                        Thread.Sleep(1000);
+                        rodando = false; // faz o while parar
                         break;
                     }
                 default:
@@ -137,7 +144,7 @@ class Program
             if (string.IsNullOrWhiteSpace(entrada)) continue;
 
             // separo o texto nos espaços: "mkdir docs" vira ["mkdir", "docs"]
-            string[] partes = entrada.Split(' ');
+            string[] partes = entrada.Split(' ', StringSplitOptions.RemoveEmptyEntries);
             string comando = partes[0]; // a primeira palavra é o comando
 
             switch (comando)
@@ -158,22 +165,29 @@ class Program
                     noTerminal = false;
                     break;
 
-                // mkdir <nome>: cria uma pasta
+                // mkdir <nome1> [nome2] ...: cria uma ou mais pastas de uma vez
                 case "mkdir":
                     {
-                        if (partes.Length < 2) // não digitou o nome
+                        if (partes.Length < 2)
                         {
-                            Erro("Uso: mkdir <nome>");
+                            Erro("Uso: mkdir <nome1> [nome2] ...");
                             break;
                         }
-                        if (atual.BuscarFilho(partes[1]) != null) // já existe
+
+                        for (int i = 1; i < partes.Length; i++)
                         {
-                            Erro($"Já existe: {partes[1]}");
-                            break;
+                            string nome = partes[i];
+                            if (atual.BuscarFilho(nome) != null)
+                            {
+                                Erro($"Já existe: {nome}");
+                            }
+                            else
+                            {
+                                atual.AdicionarFilho(new No(nome, true)); // true = pasta
+                                Sucesso($"Pasta criada: {nome}");
+                                logs.Adicionar("ARQUIVO", $"Pasta criada: {nome} em {atual.Caminho()}");
+                            }
                         }
-                        atual.AdicionarFilho(new No(partes[1], true)); // true = pasta
-                        Sucesso($"Pasta criada: {partes[1]}");
-                        logs.Adicionar("ARQUIVO", $"Pasta criada: {partes[1]} em {atual.Caminho()}");
                         break;
                     }
 
@@ -235,58 +249,70 @@ class Program
                         break;
                     }
 
-                // touch <nome> [tamanho]: cria um arquivo
+                // touch <nome1> [tamanho | nome2 ...]: cria um ou mais arquivos
                 case "touch":
                     {
                         if (partes.Length < 2)
                         {
-                            Erro("Uso: touch <nome> [tamanho]");
+                            Erro("Uso: touch <nome> [tamanho]  ou  touch <arq1> <arq2> ...");
                             break;
                         }
 
-                        if (atual.BuscarFilho(partes[1]) != null)
+                        // Caso clássico: touch relatorio.pdf 10
+                        if (partes.Length == 3 && int.TryParse(partes[2], out int tamUnico))
                         {
-                            Erro($"Já existe: {partes[1]}");
+                            CriarArquivoNo(partes[1], tamUnico);
                             break;
                         }
 
-                        No arquivo = new No(partes[1], false); // false = arquivo
-
-                        // a extensão é o texto depois do último ponto (ex: "pdf")
-                        int ponto = partes[1].LastIndexOf('.');
-                        if (ponto > 0) arquivo.Extensao = partes[1].Substring(ponto + 1);
-
-                        // tamanho padrão 1; se o usuário digitou um número, uso ele
-                        arquivo.Tamanho = 1;
-                        if (partes.Length >= 3 && int.TryParse(partes[2], out int tam))
-                            arquivo.Tamanho = tam;
-
-                        atual.AdicionarFilho(arquivo);
-                        Sucesso($"Arquivo criado: {partes[1]}");
-                        logs.Adicionar("ARQUIVO", $"Arquivo criado: {partes[1]} em {atual.Caminho()}");
+                        // Caso múltiplo: touch a.txt b.txt c.txt
+                        for (int i = 1; i < partes.Length; i++)
+                        {
+                            CriarArquivoNo(partes[i], 1);
+                        }
                         break;
                     }
 
-                // rm <nome>: remove arquivo ou pasta (a pasta leva tudo que tem dentro)
+                // rm <nome1> [nome2] ... ou rm *: remove múltiplos itens ou limpa a pasta atual
                 case "rm":
                     {
                         if (partes.Length < 2)
                         {
-                            Erro("Uso: rm <nome>");
+                            Erro("Uso: rm <nome1> [nome2] ...  ou  rm *");
                             break;
                         }
 
-                        No alvo = atual.BuscarFilho(partes[1]);
-
-                        if (alvo == null)
+                        if (partes[1] == "*")
                         {
-                            Erro($"Não encontrado: {partes[1]}");
+                            if (atual.Filhos.Count == 0)
+                            {
+                                WriteLine("(pasta já está vazia)");
+                                break;
+                            }
+
+                            int qtd = atual.Filhos.Count;
+                            atual.Filhos.Clear();
+                            Sucesso($"Todos os {qtd} item(ns) removidos de {atual.Caminho()}");
+                            logs.Adicionar("ARQUIVO", $"Removidos todos os {qtd} item(ns) de {atual.Caminho()}");
                             break;
                         }
 
-                        atual.Filhos.Remove(alvo);
-                        Sucesso($"Removido: {partes[1]}");
-                        logs.Adicionar("ARQUIVO", $"Removido: {partes[1]} de {atual.Caminho()}");
+                        for (int i = 1; i < partes.Length; i++)
+                        {
+                            string nome = partes[i];
+                            No alvo = atual.BuscarFilho(nome);
+
+                            if (alvo == null)
+                            {
+                                Erro($"Não encontrado: {nome}");
+                            }
+                            else
+                            {
+                                atual.Filhos.Remove(alvo);
+                                Sucesso($"Removido: {nome}");
+                                logs.Adicionar("ARQUIVO", $"Removido: {nome} de {atual.Caminho()}");
+                            }
+                        }
                         break;
                     }
 
@@ -358,6 +384,25 @@ class Program
         }
     }
 
+    // método auxiliar para criar um arquivo na pasta atual
+    static void CriarArquivoNo(string nome, int tamanho)
+    {
+        if (atual.BuscarFilho(nome) != null)
+        {
+            Erro($"Já existe: {nome}");
+            return;
+        }
+
+        No arquivo = new No(nome, false); // false = arquivo
+        int ponto = nome.LastIndexOf('.');
+        if (ponto > 0) arquivo.Extensao = nome.Substring(ponto + 1);
+        arquivo.Tamanho = tamanho > 0 ? tamanho : 1;
+
+        atual.AdicionarFilho(arquivo);
+        Sucesso($"Arquivo criado: {nome}");
+        logs.Adicionar("ARQUIVO", $"Arquivo criado: {nome} em {atual.Caminho()}");
+    }
+
     // ===== GERENCIADOR DE IMPRESSÃO =====
     // um mini terminal só para os comandos da impressora
     static void TerminalImpressao()
@@ -378,7 +423,7 @@ class Program
             string entrada = ReadLine();
             if (string.IsNullOrWhiteSpace(entrada)) continue;
 
-            string[] partes = entrada.Split(' ');
+            string[] partes = entrada.Split(' ', StringSplitOptions.RemoveEmptyEntries);
             string comando = partes[0];
 
             switch (comando)
@@ -510,7 +555,7 @@ class Program
             string entrada = ReadLine();
             if (string.IsNullOrWhiteSpace(entrada)) continue;
 
-            string[] partes = entrada.Split(' ');
+            string[] partes = entrada.Split(' ', StringSplitOptions.RemoveEmptyEntries);
             string comando = partes[0];
 
             switch (comando)
@@ -611,7 +656,7 @@ class Program
             string entrada = ReadLine();
             if (string.IsNullOrWhiteSpace(entrada)) continue;
 
-            string[] partes = entrada.Split(' ');
+            string[] partes = entrada.Split(' ', StringSplitOptions.RemoveEmptyEntries);
             string comando = partes[0];
 
             switch (comando)
@@ -808,17 +853,17 @@ class Program
     {
         LinhaSimples();
         WriteLine(" Comandos disponíveis:");
-        WriteLine("  pwd                     mostra o caminho atual");
-        WriteLine("  ls                      lista o conteúdo da pasta");
-        WriteLine("  cd <pasta>              entra na pasta (cd .. volta, cd / vai à raiz)");
-        WriteLine("  mkdir <nome>            cria uma pasta");
-        WriteLine("  touch <nome> [tamanho]  cria um arquivo");
-        WriteLine("  rm <nome>               remove arquivo ou pasta");
-        WriteLine("  tree                    mostra a árvore completa");
-        WriteLine("  sair                    volta ao menu principal");
-        WriteLine("  logs [tipo]             mostra o histórico (logs tipo = ordenado por tipo)");
-        WriteLine("  find <nome>             busca por nome (a partir da pasta atual)");
-        WriteLine("  find -e <extensao>      busca por extensão (ex: find -e pdf)");
+        WriteLine("  pwd                      mostra o caminho atual");
+        WriteLine("  ls                       lista o conteúdo da pasta");
+        WriteLine("  cd <pasta>               entra na pasta (cd .. volta, cd / vai à raiz)");
+        WriteLine("  mkdir <nome1> [nome2]... cria uma ou mais pastas");
+        WriteLine("  touch <arq1> [arq2]...   cria um ou mais arquivos (ou touch <arq> <tam>)");
+        WriteLine("  rm <nome1> [nome2]...    remove itens (ou rm * para limpar a pasta)");
+        WriteLine("  tree                     mostra a árvore completa");
+        WriteLine("  sair                     volta ao menu principal");
+        WriteLine("  logs [tipo]              mostra o histórico (logs tipo = ordenado por tipo)");
+        WriteLine("  find <nome>              busca por nome (a partir da pasta atual)");
+        WriteLine("  find -e <extensao>       busca por extensão (ex: find -e pdf)");
         LinhaSimples();
     }
 
