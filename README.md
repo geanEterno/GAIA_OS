@@ -1,3 +1,5 @@
+[🇺🇸 Read in English](README.en.md)
+
 # Gaia OS — Simulação de Mini Sistema Operacional
 
 Simulação em modo texto de um Sistema Operacional desenvolvida em **C# (.NET)** para a disciplina de **Programação e Estruturas de Dados** da **Universidade Estadual de Goiás (UEG) — Unidade Universitária de Goianésia**.
@@ -48,7 +50,7 @@ dotnet run
 - `[4] Gerenciar processos` — Abre o terminal do escalonador de CPU.
 - `[5] Gerenciar memória` — Abre o terminal de alocação de memória RAM.
 - `[6] Exibir logs e relatórios` — Exibe logs cronológicos, logs ordenados por tipo (Insertion Sort), histórico de processos, relatório de impressão e estado da RAM.
-- `[0] Sair` — Salva automaticamente o estado em disco e encerra o sistema.
+- `[0] Sair` — Verifica se há alterações não salvas (solicitando confirmação caso existam) e encerra o sistema.
 
 ### Comandos por Módulo
 
@@ -56,9 +58,9 @@ dotnet run
 - `pwd` — Exibe o caminho completo do diretório atual.
 - `ls` — Lista pastas e arquivos do diretório atual.
 - `cd <pasta>` — Entra em uma subpasta (`cd ..` sobe um nível, `cd /` retorna à raiz).
-- `mkdir <nome>` — Cria um novo diretório.
-- `touch <nome> [tamanho]` — Cria um novo arquivo com extensão e tamanho opcional.
-- `rm <nome>` — Remove um arquivo ou diretório (e seus descendentes).
+- `mkdir <nome1> [nome2] ...` — Cria um ou mais diretórios de uma só vez.
+- `touch <arq1> [arq2] ...` — Cria um ou mais arquivos (ou `touch <arq> <tamanho>` para definir o tamanho de um arquivo).
+- `rm <nome1> [nome2] ...` — Remove um ou mais arquivos/diretórios (ou `rm *` para limpar todo o diretório atual).
 - `tree` — Exibe a estrutura completa em árvore a partir do diretório atual.
 - `find <nome>` — Busca arquivos ou pastas pelo nome (DFS).
 - `find -e <extensao>` — Busca arquivos pela extensão (ex: `find -e pdf`).
@@ -104,6 +106,6 @@ GaiaOS/
 
 ---
 
-## Autor
+## Equipe
 
-- **Gean Eterno Rodrigues** — Sistemas para Internet (UEG — Goianésia)
+- **Gean Eterno Rodrigues** (e equipe) — Sistemas para Internet (UEG — Goianésia)
